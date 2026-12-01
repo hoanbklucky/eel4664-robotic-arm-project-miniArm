@@ -44,7 +44,20 @@ The instructor draws a single-elimination bracket. If needed, some teams will ad
 
 [Open the interactive bracket](https://hoanbklucky.github.io/eel4664-robotic-arm-project-miniArm/competition/bracket.html). The draw gives Groups 2, 8, and 13 first-round byes. Students can use **Refresh published results** during the tournament. If GitHub Pages is unavailable, download [bracket.html](bracket.html) and open it in a browser.
 
-**Instructor scoring**
+**Instructor scoring with one-click publishing**
+
+On the scoring computer, install Python 3 and [GitHub CLI](https://cli.github.com/), then sign in once with a GitHub account that can write to this repository. From an up-to-date checkout, run:
+
+```powershell
+gh auth login --hostname github.com --web
+py competition/bracket_publisher.py
+```
+
+On macOS or Linux, use `python3` in place of `py`. Keep the terminal open while scoring. The local instructor bracket opens automatically at [127.0.0.1:8765](http://127.0.0.1:8765/).
+
+Enter the scores and times, then select **Save & Publish** on the match. The bracket makes the GitHub commit automatically. When it confirms publication, students can click **Refresh published results** on the public bracket. If a publish fails, the local draft remains available for retry. If someone else changed the scores, reload the published bracket before applying your change again.
+
+**Manual publishing from the public bracket**
 
 1. Select **Instructor scoring**. Enter each group's block count (0–5) and the elapsed time in seconds when it placed its last counted block. If tied scores cannot be resolved using the recorded times, select the one-block playoff winner.
 2. Select **Save result**. The winner fills their slot in the next round. The final winner appears as champion. A correction that changes later matchups prompts you before clearing the affected results.
