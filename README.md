@@ -12,7 +12,7 @@ Five progressive laboratory activities for the Hiwonder miniArm with Arduino Uno
 
 ## Class competition
 
-[miniArm single-elimination pick-and-place competition](competition/README.md): two teams, five blocks per team, one minute, and a fixed cup at X=5 inches, Y=0. Includes rules, setup illustration, scoring and instructor preparation.
+[miniArm single-elimination pick-and-place competition](competition/README.md): two teams, three blocks per team, one minute, and a fixed cup at X=5 inches, Y=0. Includes rules, setup illustration, scoring and instructor preparation.
 
 **Implementation note:** Labs 00–02 use manufacturer workflows. Lab 03 now includes MATLAB simulation code and a tested NumPy reference; its default model now follows the instructor's supplied miniArm geometry, with physical limits and calibration still requiring verification. Lab 04 remains an implementation plan. Custom serial firmware, robot calibration, and camera integration require bench testing before classroom deployment. The front-mounted camera moves with the arm, so Lab 04 begins at a repeatable observation pose.
 
