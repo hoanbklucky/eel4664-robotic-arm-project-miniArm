@@ -73,6 +73,7 @@ const rounds = [
   ["Final", [["10", "11"]]]
 ];
 const sources = rounds.flatMap(([, matches]) => matches);
+const resultsApi = "https://api.github.com/repos/hoanbklucky/eel4664-robotic-arm-project-miniArm/contents/competition/bracket-results.json";
 const endpoint = "https://raw.githubusercontent.com/hoanbklucky/eel4664-robotic-arm-project-miniArm/main/competition/bracket-results.json";
 const storageKey = "eel4664-miniarm-13-group-bracket-v1";
 const byId = id => document.getElementById(id);
@@ -240,13 +241,27 @@ function changeResult(match, result) {
     "Draft is in memory only. Copy and publish the results before closing this page.");
 }
 
+async function fetchLatestResults() {
+  try {
+    const response = await fetch(resultsApi + "?ref=main&refresh=" + Date.now(), {
+      cache: "no-store",
+      headers: { Accept: "application/vnd.github.raw+json" }
+    });
+    if (response.ok) return response;
+  } catch {
+    // The raw endpoint can still serve the initial view if the API is unreachable.
+  }
+  if (loaded) throw new Error("Could not check for newer results");
+  return fetch(endpoint, { cache: "no-store" });
+}
+
 async function refresh() {
   byId("edit").disabled = true;
   byId("refresh").disabled = true;
   byId("reload").disabled = true;
   status("Checking GitHub for published results…");
   try {
-    const response = await fetch(endpoint, { cache: "no-store" });
+    const response = await fetchLatestResults();
     if (!response.ok) throw new Error("Published results unavailable");
     const data = await response.json();
     if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid results");
