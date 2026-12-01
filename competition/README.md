@@ -2,13 +2,13 @@
 
 **Two teams · Three blocks each · 60 seconds · Single elimination**
 
-![miniArm competition setup](assets/competition_setup.jpg)
+![Rear view of two miniArm stations with three blocks per team](assets/competition_setup.jpg)
 
 ## Setup
 
-- Each team uses a miniArm, a computer with the [Lab 03 GUI](../lab03_inverse_kinematics/miniarm_controlC/README.md), three **35 mm cubes**, and a cup.
+- Each team uses a miniArm, a computer with the [Lab 03 GUI](../lab03_inverse_kinematics/miniarm_controlC/README.md), three cubes measuring **1⅜ in (≈35 mm) per edge**, and a cup.
 - Before each match, the instructor runs the [three-block layout generator](triple_cube_place_simple.py) with a new seed. Give both teams the same three X/Y coordinates and have each team place its blocks on its coordinate mat. Start the timer after both stations are ready.
-- Cup center: **X = 127 mm, Y = 0 mm**; bottom at **Z = 0**. Cup height is approximately 127 mm and opening diameter approximately 102 mm.
+- Cup center: **X = 5 in (127 mm), Y = 0 in (0 mm)**. The cup bottom is at **Z = 0**. Cup height is about **5 in (127 mm)** and opening diameter about **4 in (102 mm)**.
 - Coordinates are measured from the base rotation axis: **+X right, +Y forward, +Z up**, viewed from behind the arm. The supporting tabletop is Z = 0. Release blocks above the cup rim.
 - Complete calibration and practice before the match. The image illustrates the setup; it is not to scale.
 
