@@ -6,13 +6,13 @@
 
 ## Setup
 
-- Each team uses a miniArm, a computer with the [Lab 03 GUI](../lab03_inverse_kinematics/miniarm_controlC/README.md), three **3/8-inch (9.525 mm) cubes**, and a cup.
+- Each team uses a miniArm, a computer with the [Lab 03 GUI](../lab03_inverse_kinematics/miniarm_controlC/README.md), three **35 mm cubes**, and a cup.
 - Before each match, the instructor runs the [three-block layout generator](triple_cube_place_simple.py) with a new seed. Give both teams the same three X/Y coordinates and have each team place its blocks on its coordinate mat. Start the timer after both stations are ready.
 - Cup center: **X = 127 mm, Y = 0 mm**; bottom at **Z = 0**. Cup height is approximately 127 mm and opening diameter approximately 102 mm.
 - Coordinates are measured from the base rotation axis: **+X right, +Y forward, +Z up**, viewed from behind the arm. The supporting tabletop is Z = 0. Release blocks above the cup rim.
 - Complete calibration and practice before the match. The image illustrates the setup; it is not to scale.
 
-Run `python triple_cube_place_simple.py`, enter the seed, and select **CALCULATE**. Use the X/Y values in millimeters for placement. `SPACING_MM = 70.0` sets the minimum center-to-center spacing. `CUBE_SIZE` affects the estimated grip height and clearance around the cup and base. Set it to `9.525` mm if you want the geometry check to use the actual 3/8-inch blocks. Confirm the layout is reachable on both stations before starting.
+Run `python triple_cube_place_simple.py`, enter the seed, and select **CALCULATE**. Use the X/Y values in millimeters for placement. `SPACING_MM = 70.0` sets the minimum center-to-center spacing. `CUBE_SIZE` affects the estimated grip height and clearance around the cup and base. The generator defaults to `CUBE_SIZE = 35.0` mm. If the actual blocks measure differently, update this setting before generating the layout. Confirm the layout is reachable on both stations before starting.
 
 ## Printable coordinate maps
 
