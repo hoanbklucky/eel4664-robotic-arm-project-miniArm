@@ -7,7 +7,7 @@
 ## Setup
 
 - Each team uses a miniArm, a computer with the [Lab 03 GUI](../lab03_inverse_kinematics/miniarm_controlC/README.md), three **3/8-inch (9.525 mm) cubes**, and a cup.
-- Before each match, the instructor places three blocks randomly within a tested, reachable area in front of each arm. Both stations use comparable layouts.
+- Before each match, the instructor places three blocks randomly within a tested, reachable area in front of each arm. Both stations use comparable layouts. The instructor can use the [three-block layout generator](triple_cube_place_simple.py) to generate XYZ coordinates in millimeters. Run `python triple_cube_place_simple.py`, enter a seed, and select **CALCULATE**. Set `CUBE_SIZE` to `9.525` mm for the competition cubes and check the arm and cup measurements before use.
 - Cup center: **X = 127 mm, Y = 0 mm**; bottom at **Z = 0**. Cup height is approximately 127 mm and opening diameter approximately 102 mm.
 - Coordinates are measured from the base rotation axis: **+X right, +Y forward, +Z up**, viewed from behind the arm. The supporting tabletop is Z = 0. Release blocks above the cup rim.
 - Complete calibration and practice before the match. The image illustrates the setup; it is not to scale.
