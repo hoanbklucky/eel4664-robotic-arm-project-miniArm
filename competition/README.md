@@ -25,7 +25,7 @@ Use the maps for practice and as a coordinate grid at both competition stations.
 2. Pick up blocks **one at a time** and place them into the cup. Teams may choose the order and retry missed blocks.
 3. The first team to place all five blocks in the cup wins. Otherwise, the team with more blocks in the cup at 60 seconds wins.
 4. Only blocks fully inside and remaining in the cup by the deadline count. Do not touch the robot, blocks, or cup during play.
-5. For a tie, reset with one block at the same relative location for each team. First to score within 60 seconds wins; repeat if needed.
+5. If both teams finish with the same positive block count, the team that reached that count sooner wins. Record the elapsed time when each team placed its last counted block. If both times are equal, a time is unavailable, or both teams score zero, reset with one block at the same relative location for each team. First to score within 60 seconds wins. Repeat if needed.
 
 **Code modifications are allowed:** Students may freely modify or replace the GUI, control code, Arduino firmware, motion timing, grip/settling settings, and planning approach, including removing the planner or its checks. Teams are responsible for testing their changes and operating the robot safely.
 
@@ -46,7 +46,7 @@ The instructor draws a single-elimination bracket. If needed, some teams will ad
 
 **Instructor scoring**
 
-1. Select **Instructor scoring**. Enter each group's block count (0–5). If the counts are tied, select the group that won the tiebreak.
+1. Select **Instructor scoring**. Enter each group's block count (0–5) and the elapsed time in seconds when it placed its last counted block. If tied scores cannot be resolved using the recorded times, select the one-block playoff winner.
 2. Select **Save result**. The winner fills their slot in the next round. The final winner appears as champion. A correction that changes later matchups prompts you before clearing the affected results.
 3. Select **Copy results**, then **Open GitHub results editor**. Replace the file contents with the copied JSON and commit to `main` using an account with write access. Students will see the committed scores when they refresh, subject to GitHub's cache.
 
