@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>miniArm Competition Bracket</title>
+<style>
+:root { color-scheme: light; font: 16px system-ui,sans-serif; color: #172536; background: #f1f4f7; }
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { background: #102638; color: #fff; border-bottom: 5px solid #f8cb55; }
+header > div, main { max-width: 1400px; margin: auto; padding: 24px clamp(16px,4vw,48px); }
+h1 { font-size: clamp(1.8rem,5vw,3rem); margin: 4px 0 12px; line-height: 1.1; }
+h2 { font-size: 1.1rem; margin: 10px 0; }
+p { margin: 8px 0; }
+header p { color: #d2e1eb; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button, .action { font: inherit; border: 1px solid #33556c; background: white; border-radius: 6px; color: #102638; padding: 8px 12px; cursor: pointer; text-decoration: none; }
+button:hover, .action:hover { background: #e0edf5; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #247bb2; outline-offset: 3px; }
+#status { min-height: 1.5em; color: #3d5365; }
+#summary { background: #ffedaf; border-radius: 8px; padding: 13px 16px; font-weight: 700; }
+#bracket { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; }
+article, #publish { background: white; border: 1px solid #cfdae3; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+article { border-top: 3px solid #65869c; }
+article h3 { margin: 0 0 8px; font-size: .85rem; color: #3d5365; }
+.team { display: flex; justify-content: space-between; align-items: center; border-radius: 4px; min-height: 38px; padding: 4px 6px; gap: 6px; }
+.winner { background: #e3f5e9; color: #125535; font-weight: 700; }
+small { display: block; margin-top: 5px; color: #3d5365; }
+form input { width: 3.4em; }
+form input, form select, textarea { font: inherit; }
+form label { display: block; }
+form select { width: 100%; margin: 6px 0; }
+form button { margin: 5px 4px 0 0; font-size: .85rem; }
+textarea { width: 100%; min-height: 5em; margin-top: 8px; }
+@media(max-width: 900px) { #bracket { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width: 540px) { #bracket { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><div>
+  <p>EEL 4664 · Pick-and-place competition</p>
+  <h1>miniArm Competition Bracket</h1>
+  <p>13 groups · Single elimination · First-round byes for Groups 2, 8, and 13</p>
+</div></header>
+<main>
+  <div class="toolbar">
+    <button id="refresh" type="button">Refresh published results</button>
+    <button id="edit" type="button" aria-pressed="false">Instructor scoring</button>
+  </div>
+  <p id="status" role="status"></p>
+  <p id="summary"></p>
+  <section id="publish" hidden>
+    <h2>Publish scores for students</h2>
+    <p>Save each match below. Copy the results, open the GitHub results editor, replace its contents, and commit to <code>main</code>. Students can then refresh the bracket.</p>
+    <div class="toolbar">
+      <button id="copy" type="button">Copy results</button>
+      <a class="action" href="https://github.com/hoanbklucky/eel4664-robotic-arm-project-miniArm/edit/main/competition/bracket-results.json" target="_blank" rel="noopener">Open GitHub results editor</a>
+      <button id="reload" type="button">Discard draft and reload</button>
+    </div>
+    <textarea id="json" readonly aria-label="Results JSON"></textarea>
+  </section>
+  <div id="bracket"></div>
+</main>
+<script>
+"use strict";
+const rounds = [
+  ["First round", [[11, 10], [4, 5], [12, 7], [9, 6], [3, 1]]],
+  ["Quarterfinals", [[2, "1"], ["2", "3"], [13, "4"], ["5", 8]]],
+  ["Semifinals", [["6", "7"], ["8", "9"]]],
+  ["Final", [["10", "11"]]]
+];
+const sources = rounds.flatMap(([, matches]) => matches);
+const endpoint = "https://raw.githubusercontent.com/hoanbklucky/eel4664-robotic-arm-project-miniArm/main/competition/bracket-results.json";
+const storageKey = "eel4664-miniarm-13-group-bracket-v1";
+const byId = id => document.getElementById(id);
+let published = {};
+let draft = {};
+let draftBase = {};
+let editing = false;
+let loaded = false;
+
+function participants(match, results) {
+  return sources[match - 1].map(source => typeof source === "number" ? source : results[source]?.winner);
+}
+
+function reconcile(results) {
+  const valid = {};
+  sources.forEach((_, index) => {
+    const match = index + 1;
+    const result = results[match];
+    const teams = participants(match, valid);
+    if (teams.some(team => team === undefined) || !result ||
+        !Array.isArray(result.teams) || !teams.every((team, i) => team === result.teams[i]) ||
+        !Array.isArray(result.scores) || result.scores.length !== 2 ||
+        !result.scores.every(score => Number.isInteger(score) && score >= 0 && score <= 5) ||
+        !teams.includes(result.winner)) return;
+    const [a, b] = result.scores;
+    if ((a > b && result.winner !== teams[0]) || (b > a && result.winner !== teams[1])) return;
+    valid[match] = { teams, scores: result.scores, winner: result.winner };
+  });
+  return valid;
+}
+
+function readDraft() {
+  try { return JSON.parse(localStorage.getItem(storageKey)); }
+  catch { return null; }
+}
+
+function writeDraft() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({ base: draftBase, results: draft }));
+    return true;
+  } catch { return false; }
+}
+
+function status(message) { byId("status").textContent = message; }
+
+function render() {
+  const results = editing ? draft : published;
+  byId("publish").hidden = !editing;
+  byId("edit").textContent = editing ? "Student view" : "Instructor scoring";
+  byId("edit").setAttribute("aria-pressed", editing);
+  byId("json").value = JSON.stringify(results, null, 2) + "\n";
+  const count = Object.keys(results).length;
+  byId("summary").textContent = results[12]
+    ? "Champion · Group " + results[12].winner
+    : count + " of 12 matches recorded";
+  const bracket = byId("bracket");
+  bracket.replaceChildren();
+  let match = 0;
+  for (const [title, matches] of rounds) {
+    const column = document.createElement("section");
+    const heading = document.createElement("h2");
+    heading.textContent = title;
+    column.append(heading);
+    for (const entries of matches) {
+      match += 1;
+      const id = match;
+      const teams = participants(id, results);
+      const result = results[id];
+      const card = document.createElement("article");
+      card.innerHTML = "<h3>Match " + id + "</h3>";
+      teams.forEach((team, index) => {
+        const row = document.createElement("div");
+        row.className = "team";
+        if (result?.winner === team && result) row.classList.add("winner");
+        const name = document.createElement("span");
+        name.textContent = team ? "Group " + team : "Winner of Match " + entries[index];
+        const score = document.createElement("span");
+        score.textContent = result ? result.scores[index] : "";
+        row.append(name, score);
+        card.append(row);
+      });
+      if (result) {
+        const note = document.createElement("small");
+        note.textContent = "Group " + result.winner + (id === 12 ? " wins" : " advances") +
+          (result.scores[0] === result.scores[1] ? " on the tiebreak" : "");
+        card.append(note);
+      }
+      if (editing && teams.every(Boolean)) card.append(scoreForm(id, teams, result));
+      column.append(card);
+    }
+    bracket.append(column);
+  }
+}
+
+function scoreForm(match, teams, result) {
+  const form = document.createElement("form");
+  form.innerHTML = teams.map((team, i) =>
+    '<label class="team">Group ' + team + ' blocks <input name="score' + i +
+    '" type="number" min="0" max="5" step="1" required value="' + (result?.scores[i] ?? "") + '"></label>'
+  ).join("") + '<label>Tiebreak winner<select name="tiebreak"><option value="">Choose if tied</option>' +
+    teams.map(team => '<option value="' + team + '">Group ' + team + '</option>').join("") +
+    '</select></label><button>Save result</button>';
+  const fields = form.elements;
+  if (result && result.scores[0] === result.scores[1]) fields.tiebreak.value = result.winner;
+  function updateTiebreak() {
+    const tied = fields.score0.value !== "" && fields.score0.value === fields.score1.value;
+    fields.tiebreak.disabled = !tied;
+    fields.tiebreak.required = tied;
+    fields.tiebreak.parentElement.hidden = !tied;
+  }
+  form.addEventListener("input", updateTiebreak);
+  updateTiebreak();
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const scores = [fields.score0.valueAsNumber, fields.score1.valueAsNumber];
+    const winner = scores[0] === scores[1] ? Number(fields.tiebreak.value) : teams[Number(scores[1] > scores[0])];
+    changeResult(match, { teams, scores, winner });
+  });
+  if (result) {
+    const clear = document.createElement("button");
+    clear.type = "button";
+    clear.textContent = "Clear result";
+    clear.onclick = () => changeResult(match, undefined);
+    form.append(clear);
+  }
+  return form;
+}
+
+function changeResult(match, result) {
+  const next = reconcile({ ...draft, [match]: result });
+  const removed = Object.keys(draft).filter(id => Number(id) !== match && !next[id]);
+  if (removed.length && !confirm("This change clears scores for Match " + removed.join(", Match ") + ". Continue?")) return;
+  draft = next;
+  const saved = writeDraft();
+  render();
+  status(saved ? "Draft saved on this browser. Commit the results on GitHub to share them." :
+    "Draft is in memory only. Copy and publish the results before closing this page.");
+}
+
+async function refresh() {
+  byId("edit").disabled = true;
+  byId("refresh").disabled = true;
+  byId("reload").disabled = true;
+  status("Checking GitHub for published results…");
+  try {
+    const response = await fetch(endpoint, { cache: "no-store" });
+    if (!response.ok) throw new Error("Published results unavailable");
+    const data = await response.json();
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid results");
+    const next = reconcile(data);
+    if (Object.keys(next).length !== Object.keys(data).length) throw new Error("Invalid match records");
+    published = next;
+    loaded = true;
+    if (!editing) render();
+    status(editing ? "Published results refreshed. Switch to student view to see them." : "Showing published results from GitHub.");
+    return true;
+  } catch {
+    status(loaded ? "Could not refresh. Showing the last loaded results." :
+      "Could not load published scores. The original draw is available below.");
+    return false;
+  } finally {
+    byId("edit").disabled = false;
+    byId("refresh").disabled = false;
+    byId("reload").disabled = false;
+  }
+}
+
+byId("refresh").onclick = refresh;
+byId("edit").onclick = () => {
+  if (!editing) {
+    const saved = readDraft();
+    const hasDraft = saved && JSON.stringify(saved.base) !== JSON.stringify(saved.results);
+    const sameBase = hasDraft && JSON.stringify(saved.base) === JSON.stringify(published);
+    if (hasDraft && !sameBase && JSON.stringify(saved.results) !== JSON.stringify(published)) {
+      const keep = confirm("Your browser draft differs from the published bracket. Continue with the draft? Cancel to start from published results.");
+      draft = keep ? reconcile(saved.results) : published;
+      draftBase = keep ? saved.base : published;
+    } else {
+      draft = sameBase ? reconcile(saved.results) : published;
+      draftBase = published;
+    }
+    editing = true;
+    status("Instructor draft. Only committed results appear in student view.");
+  } else {
+    editing = false;
+    status(loaded ? "Showing published results from GitHub." : "Published scores have not loaded.");
+  }
+  render();
+};
+byId("reload").onclick = async () => {
+  if (!confirm("Discard this browser’s draft and load the published results?")) return;
+  if (!await refresh()) return;
+  draft = published;
+  draftBase = published;
+  writeDraft();
+  render();
+  status("Draft reset to published results.");
+};
+byId("copy").onclick = async () => {
+  const box = byId("json");
+  try {
+    await navigator.clipboard.writeText(box.value);
+    status("Results copied. Replace the contents in the GitHub editor and commit.");
+  } catch {
+    box.focus();
+    box.select();
+    status("Results selected. Press Ctrl+C or Command+C to copy.");
+  }
+};
+render();
+refresh();
+</script>
+</body>
+</html>
