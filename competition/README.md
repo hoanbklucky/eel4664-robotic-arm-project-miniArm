@@ -48,6 +48,6 @@ The instructor draws a single-elimination bracket. If needed, some teams will ad
 
 1. Select **Instructor scoring**. Enter each group's block count (0–5) and the elapsed time in seconds when it placed its last counted block. If tied scores cannot be resolved using the recorded times, select the one-block playoff winner.
 2. Select **Save result**. The winner fills their slot in the next round. The final winner appears as champion. A correction that changes later matchups prompts you before clearing the affected results.
-3. Select **Copy results**, then **Open GitHub results editor**. Replace the file contents with the copied JSON and commit to `main` using an account with write access. Students will see the committed scores when they refresh, subject to GitHub's cache.
+3. Select **Copy results**, then **Open GitHub results editor**. Replace the file contents with the copied JSON and commit to `main` using an account with write access. After the commit succeeds, students can click **Refresh published results** to check for the latest scores.
 
 Drafts are saved in the scoring browser. Only results committed to [bracket-results.json](bracket-results.json) are shared with students.
