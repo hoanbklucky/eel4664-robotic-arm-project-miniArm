@@ -7,10 +7,12 @@
 ## Setup
 
 - Each team uses a miniArm, a computer with the [Lab 03 GUI](../lab03_inverse_kinematics/miniarm_controlC/README.md), three **3/8-inch (9.525 mm) cubes**, and a cup.
-- Before each match, the instructor places three blocks randomly within a tested, reachable area in front of each arm. Both stations use comparable layouts. The instructor can use the [three-block layout generator](triple_cube_place_simple.py) to generate XYZ coordinates in millimeters. Run `python triple_cube_place_simple.py`, enter a seed, and select **CALCULATE**. Set `CUBE_SIZE` to `9.525` mm for the competition cubes and check the arm and cup measurements before use.
+- Before each match, the instructor runs the [three-block layout generator](triple_cube_place_simple.py) with a new seed. Give both teams the same three X/Y coordinates and have each team place its blocks on its coordinate mat. Start the timer after both stations are ready.
 - Cup center: **X = 127 mm, Y = 0 mm**; bottom at **Z = 0**. Cup height is approximately 127 mm and opening diameter approximately 102 mm.
 - Coordinates are measured from the base rotation axis: **+X right, +Y forward, +Z up**, viewed from behind the arm. The supporting tabletop is Z = 0. Release blocks above the cup rim.
 - Complete calibration and practice before the match. The image illustrates the setup; it is not to scale.
+
+Run `python triple_cube_place_simple.py`, enter the seed, and select **CALCULATE**. Use the X/Y values in millimeters for placement. `SPACING_MM = 70.0` sets the minimum center-to-center spacing. `CUBE_SIZE` affects the estimated grip height and clearance around the cup and base. Set it to `9.525` mm if you want the geometry check to use the actual 3/8-inch blocks. Confirm the layout is reachable on both stations before starting.
 
 ## Printable coordinate maps
 
@@ -21,7 +23,7 @@ Use the maps for practice and as a coordinate grid at both competition stations.
 
 ## Match rules
 
-1. At **Go**, the 60-second timer starts. Teams may then locate blocks using the map, visual estimation, or automatic camera/sensor detection. Manual coordinate entry and automatic control are both allowed; detection of the new layout starts at Go.
+1. At **Go**, the 60-second timer starts. Teams may then enter coordinates, start automatic detection, or run their pick-and-place code. Use the generated coordinates only to place the blocks before **Go**.
 2. Pick up blocks **one at a time** and place them into the cup. Teams may choose the order and retry missed blocks.
 3. The first team to place all three blocks in the cup wins. Otherwise, the team with more blocks in the cup at 60 seconds wins.
 4. Only blocks fully inside and remaining in the cup by the deadline count. Do not touch the robot, blocks, or cup during play.
