@@ -54,6 +54,11 @@ textarea { width: 100%; min-height: 5em; margin-top: 8px; }
   <p id="summary"></p>
   <section id="publish" hidden>
     <h2>Publish scores for students</h2>
+    <div id="local-publish" hidden>
+      <p>Save &amp; Publish sends the result to GitHub and advances the winner. Students can refresh the public bracket after GitHub accepts the update.</p>
+      <button id="retry-publish" type="button" hidden>Retry publishing</button>
+    </div>
+    <div id="manual-publish">
     <p>Save each match below. Copy the results, open the GitHub results editor, replace its contents, and commit to <code>main</code>. Students can then refresh the bracket.</p>
     <div class="toolbar">
       <button id="copy" type="button">Copy results</button>
@@ -61,11 +66,14 @@ textarea { width: 100%; min-height: 5em; margin-top: 8px; }
       <button id="reload" type="button">Discard draft and reload</button>
     </div>
     <textarea id="json" readonly aria-label="Results JSON"></textarea>
+    </div>
+    <button id="local-reload" type="button" hidden>Discard draft and reload</button>
   </section>
   <div id="bracket"></div>
 </main>
 <script>
 "use strict";
+const localPublisher = false;
 const rounds = [
   ["First round", [[11, 10], [4, 5], [12, 7], [9, 6], [3, 1]]],
   ["Quarterfinals", [[2, "1"], ["2", "3"], [13, "4"], ["5", 8]]],
@@ -82,6 +90,7 @@ let draft = {};
 let draftBase = {};
 let editing = false;
 let loaded = false;
+let publishing = false;
 
 function participants(match, results) {
   return sources[match - 1].map(source => typeof source === "number" ? source : results[source]?.winner);
@@ -133,6 +142,10 @@ function status(message) { byId("status").textContent = message; }
 function render() {
   const results = editing ? draft : published;
   byId("publish").hidden = !editing;
+  byId("local-publish").hidden = !localPublisher;
+  byId("manual-publish").hidden = localPublisher;
+  byId("local-reload").hidden = !localPublisher;
+  byId("retry-publish").hidden = JSON.stringify(draft) === JSON.stringify(published);
   byId("edit").textContent = editing ? "Student view" : "Instructor scoring";
   byId("edit").setAttribute("aria-pressed", editing);
   byId("json").value = JSON.stringify(results, null, 2) + "\n";
@@ -192,7 +205,7 @@ function scoreForm(match, teams, result) {
   ).join("") + '<small class="score-help">Record the elapsed time when each group placed its last counted block. Leave blank for zero blocks or if the time was unavailable.</small>' +
     '<label>One-block playoff winner<select name="tiebreak"><option value="">Choose the playoff winner</option>' +
     teams.map(team => '<option value="' + team + '">Group ' + team + '</option>').join("") +
-    '</select></label><button>Save result</button>';
+    '</select></label><button>' + (localPublisher ? "Save &amp; Publish" : "Save result") + '</button>';
   const fields = form.elements;
   if (result && result.scores[0] === result.scores[1]) fields.tiebreak.value = result.winner;
   function readScores() {
@@ -223,25 +236,65 @@ function scoreForm(match, teams, result) {
   if (result) {
     const clear = document.createElement("button");
     clear.type = "button";
-    clear.textContent = "Clear result";
+    clear.textContent = localPublisher ? "Clear & Publish" : "Clear result";
     clear.onclick = () => changeResult(match, undefined);
     form.append(clear);
   }
   return form;
 }
 
-function changeResult(match, result) {
+async function changeResult(match, result) {
+  if (publishing || (localPublisher && !loaded)) return;
+  if (localPublisher && !result && !confirm("Clear this result on the public bracket?")) return;
   const next = reconcile({ ...draft, [match]: result });
   const removed = Object.keys(draft).filter(id => Number(id) !== match && !next[id]);
   if (removed.length && !confirm("This change clears scores for Match " + removed.join(", Match ") + ". Continue?")) return;
   draft = next;
   const saved = writeDraft();
   render();
+  if (localPublisher) {
+    await publishResults();
+    return;
+  }
   status(saved ? "Draft saved on this browser. Commit the results on GitHub to share them." :
     "Draft is in memory only. Copy and publish the results before closing this page.");
 }
 
+async function publishResults() {
+  if (publishing || !loaded) return;
+  publishing = true;
+  byId("bracket").inert = true;
+  const controls = ["edit", "refresh", "local-reload", "retry-publish"].map(byId);
+  controls.forEach(control => { control.disabled = true; });
+  status("Publishing scores to GitHub…");
+  try {
+    const response = await fetch("/results", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ base: draftBase, results: draft })
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      status(data.error + " Your changes are still in the draft.");
+      return;
+    }
+    published = reconcile(data);
+    draft = published;
+    draftBase = published;
+    writeDraft();
+    render();
+    status("Published to GitHub. Students can refresh the bracket now.");
+  } catch {
+    status("Could not confirm publication. Your changes are still in the draft. Retry publishing.");
+  } finally {
+    publishing = false;
+    byId("bracket").inert = false;
+    controls.forEach(control => { control.disabled = false; });
+  }
+}
+
 async function fetchLatestResults() {
+  if (localPublisher) return fetch("/results", { cache: "no-store" });
   try {
     const response = await fetch(resultsApi + "?ref=main&refresh=" + Date.now(), {
       cache: "no-store",
@@ -259,10 +312,13 @@ async function refresh() {
   byId("edit").disabled = true;
   byId("refresh").disabled = true;
   byId("reload").disabled = true;
+  byId("local-reload").disabled = true;
+  byId("bracket").inert = true;
+  byId("retry-publish").disabled = true;
   status("Checking GitHub for published results…");
   try {
     const response = await fetchLatestResults();
-    if (!response.ok) throw new Error("Published results unavailable");
+    if (!response.ok) throw new Error(localPublisher ? (await response.json()).error : "Published results unavailable");
     const data = await response.json();
     if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid results");
     const next = reconcile(data);
@@ -272,20 +328,27 @@ async function refresh() {
     if (!editing) render();
     status(editing ? "Published results refreshed. Switch to student view to see them." : "Showing published results from GitHub.");
     return true;
-  } catch {
-    status(loaded ? "Could not refresh. Showing the last loaded results." :
+  } catch (error) {
+    status(localPublisher ? "Could not load scores. " + error.message : loaded ? "Could not refresh. Showing the last loaded results." :
       "Could not load published scores. The original draw is available below.");
     return false;
   } finally {
     byId("edit").disabled = false;
     byId("refresh").disabled = false;
     byId("reload").disabled = false;
+    byId("local-reload").disabled = false;
+    byId("bracket").inert = false;
+    byId("retry-publish").disabled = false;
   }
 }
 
 byId("refresh").onclick = refresh;
 byId("edit").onclick = () => {
   if (!editing) {
+    if (localPublisher && !loaded) {
+      status("Refresh published results successfully before scoring.");
+      return;
+    }
     const saved = readDraft();
     const hasDraft = saved && JSON.stringify(saved.base) !== JSON.stringify(saved.results);
     const sameBase = hasDraft && JSON.stringify(saved.base) === JSON.stringify(published);
@@ -314,6 +377,8 @@ byId("reload").onclick = async () => {
   render();
   status("Draft reset to published results.");
 };
+byId("local-reload").onclick = byId("reload").onclick;
+byId("retry-publish").onclick = publishResults;
 byId("copy").onclick = async () => {
   const box = byId("json");
   try {
@@ -326,7 +391,9 @@ byId("copy").onclick = async () => {
   }
 };
 render();
-refresh();
+refresh().then(success => {
+  if (localPublisher && success && !editing) byId("edit").click();
+});
 </script>
 </body>
 </html>
