@@ -42,7 +42,7 @@ The instructor draws a single-elimination bracket. If needed, some teams will ad
 
 ### 13-group competition bracket
 
-[Open the interactive bracket](https://hoanbklucky.github.io/eel4664-robotic-arm-project-miniArm/competition/bracket.html). The draw gives Groups 2, 8, and 13 first-round byes. Students can use **Refresh published results** during the tournament. If GitHub Pages is unavailable, download [bracket.html](bracket.html) and open it in a browser.
+[Open the interactive bracket](https://hoanbklucky.github.io/eel4664-robotic-arm-project-miniArm/competition/bracket.html). The draw gives Groups 2, 8, and 14 first-round byes. Students can use **Refresh published results** during the tournament. If GitHub Pages is unavailable, download [bracket.html](bracket.html) and open it in a browser.
 
 **Instructor scoring with one-click publishing**
 
