@@ -38,3 +38,16 @@ Keep hands clear while the arm moves. Stop the match and notify the instructor i
 ## Tournament
 
 The instructor draws a single-elimination bracket. If needed, some teams will advance automatically to the second round without playing a first-round match. Each match winner advances; the final winner is champion.
+
+
+### 13-group competition bracket
+
+[Open the interactive bracket](https://htmlpreview.github.io/?https://github.com/hoanbklucky/eel4664-robotic-arm-project-miniArm/blob/main/competition/bracket.html). The draw gives Groups 2, 8, and 13 first-round byes. Students can use **Refresh published results** during the tournament. If the preview is unavailable, download [bracket.html](bracket.html) and open it in a browser.
+
+**Instructor scoring**
+
+1. Select **Instructor scoring**. Enter each group's block count (0–5). If the counts are tied, select the group that won the tiebreak.
+2. Select **Save result**. The winner fills their slot in the next round. The final winner appears as champion. A correction that changes later matchups prompts you before clearing the affected results.
+3. Select **Copy results**, then **Open GitHub results editor**. Replace the file contents with the copied JSON and commit to `main` using an account with write access. Students will see the committed scores when they refresh, subject to GitHub's cache.
+
+Drafts are saved in the scoring browser. Only results committed to [bracket-results.json](bracket-results.json) are shared with students.
