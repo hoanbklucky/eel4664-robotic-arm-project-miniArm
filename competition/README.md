@@ -1,13 +1,13 @@
 # miniArm Pick-and-Place Competition
 
-**Two teams · Five blocks each · 60 seconds · Single elimination**
+**Two teams · Three blocks each · 60 seconds · Single elimination**
 
 ![miniArm competition setup](assets/competition_setup.jpg)
 
 ## Setup
 
-- Each team uses a miniArm, a computer with the [Lab 03 GUI](../lab03_inverse_kinematics/miniarm_controlC/README.md), five **3/8-inch (9.525 mm) cubes**, and a cup.
-- Before each match, the instructor places blocks randomly within a tested, reachable area in front of each arm. Both stations use comparable layouts.
+- Each team uses a miniArm, a computer with the [Lab 03 GUI](../lab03_inverse_kinematics/miniarm_controlC/README.md), three **3/8-inch (9.525 mm) cubes**, and a cup.
+- Before each match, the instructor places three blocks randomly within a tested, reachable area in front of each arm. Both stations use comparable layouts.
 - Cup center: **X = 127 mm, Y = 0 mm**; bottom at **Z = 0**. Cup height is approximately 127 mm and opening diameter approximately 102 mm.
 - Coordinates are measured from the base rotation axis: **+X right, +Y forward, +Z up**, viewed from behind the arm. The supporting tabletop is Z = 0. Release blocks above the cup rim.
 - Complete calibration and practice before the match. The image illustrates the setup; it is not to scale.
@@ -23,7 +23,7 @@ Use the maps for practice and as a coordinate grid at both competition stations.
 
 1. At **Go**, the 60-second timer starts. Teams may then locate blocks using the map, visual estimation, or automatic camera/sensor detection. Manual coordinate entry and automatic control are both allowed; detection of the new layout starts at Go.
 2. Pick up blocks **one at a time** and place them into the cup. Teams may choose the order and retry missed blocks.
-3. The first team to place all five blocks in the cup wins. Otherwise, the team with more blocks in the cup at 60 seconds wins.
+3. The first team to place all three blocks in the cup wins. Otherwise, the team with more blocks in the cup at 60 seconds wins.
 4. Only blocks fully inside and remaining in the cup by the deadline count. Do not touch the robot, blocks, or cup during play.
 5. If both teams finish with the same positive block count, the team that reached that count sooner wins. Record the elapsed time when each team placed its last counted block. If both times are equal, a time is unavailable, or both teams score zero, reset with one block at the same relative location for each team. First to score within 60 seconds wins. Repeat if needed.
 
@@ -59,7 +59,7 @@ Enter the scores and times, then select **Save & Publish** on the match. The bra
 
 **Manual publishing from the public bracket**
 
-1. Select **Instructor scoring**. Enter each group's block count (0–5) and the elapsed time in seconds when it placed its last counted block. If tied scores cannot be resolved using the recorded times, select the one-block playoff winner.
+1. Select **Instructor scoring**. Enter each group's block count (0–3) and the elapsed time in seconds when it placed its last counted block. If tied scores cannot be resolved using the recorded times, select the one-block playoff winner.
 2. Select **Save result**. The winner fills their slot in the next round. The final winner appears as champion. A correction that changes later matchups prompts you before clearing the affected results.
 3. Select **Copy results**, then **Open GitHub results editor**. Replace the file contents with the copied JSON and commit to `main` using an account with write access. After the commit succeeds, students can click **Refresh published results** to check for the latest scores.
 
