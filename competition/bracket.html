@@ -80,6 +80,7 @@ const rounds = [
   ["Semifinals", [["6", "7"], ["8", "9"]]],
   ["Final", [["10", "11"]]]
 ];
+const maxBlocks = 3;
 const sources = rounds.flatMap(([, matches]) => matches);
 const resultsApi = "https://api.github.com/repos/hoanbklucky/eel4664-robotic-arm-project-miniArm/contents/competition/bracket-results.json";
 const endpoint = "https://raw.githubusercontent.com/hoanbklucky/eel4664-robotic-arm-project-miniArm/main/competition/bracket-results.json";
@@ -111,7 +112,7 @@ function reconcile(results) {
     if (teams.some(team => team === undefined) || !result ||
         !Array.isArray(result.teams) || !teams.every((team, i) => team === result.teams[i]) ||
         !Array.isArray(result.scores) || result.scores.length !== 2 ||
-        !result.scores.every(score => Number.isInteger(score) && score >= 0 && score <= 5) ||
+        !result.scores.every(score => Number.isInteger(score) && score >= 0 && score <= maxBlocks) ||
         !teams.includes(result.winner)) return;
     const times = result.times ?? [null, null];
     if (!Array.isArray(times) || times.length !== 2 || !times.every((time, i) =>
@@ -199,7 +200,7 @@ function scoreForm(match, teams, result) {
   const form = document.createElement("form");
   form.innerHTML = teams.map((team, i) =>
     '<label class="team">Group ' + team + ' blocks <input name="score' + i +
-    '" type="number" min="0" max="5" step="1" required value="' + (result?.scores[i] ?? "") + '"></label>' +
+    '" type="number" min="0" max="' + maxBlocks + '" step="1" required value="' + (result?.scores[i] ?? "") + '"></label>' +
     '<label class="team">Group ' + team + ' time (s) <input name="time' + i +
     '" type="number" min="0" max="60" step="0.1" value="' + (result?.times?.[i] ?? "") + '"></label>'
   ).join("") + '<small class="score-help">Record the elapsed time when each group placed its last counted block. Leave blank for zero blocks or if the time was unavailable.</small>' +
