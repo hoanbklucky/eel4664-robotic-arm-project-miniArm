@@ -8,12 +8,14 @@
 
 - Each team uses a miniArm, a computer with the [Lab 03 GUI](../lab03_inverse_kinematics/miniarm_controlC/README.md), three cubes measuring **1⅜ in (≈35 mm) per edge**, and a cup.
 - Place each miniArm on the marked robot area of its printed coordinate map, facing the arrow. Place all three blocks on the grid in front of the arm, with each block centered on its assigned X/Y location.
-- Before each match, the instructor runs the [three-block layout generator](triple_cube_place_simple.py) with a new seed. Give both teams the same three X/Y coordinates and have each team place its blocks on its coordinate mat. Start the timer after both stations are ready.
+- Before each match, the instructor runs the [three-block layout generator](triple_cube_place_simple_x130.py) with a new seed. Give both teams the same three X/Y coordinates and have each team place its blocks on its coordinate mat. Start the timer after both stations are ready.
 - Cup center: **X = 5 in (127 mm), Y = 0 in (0 mm)**. The cup bottom is at **Z = 0**. Cup height is about **5 in (127 mm)** and opening diameter about **4 in (102 mm)**.
 - Coordinates are measured from the base rotation axis: **+X right, +Y forward, +Z up**, viewed from behind the arm. The supporting tabletop is Z = 0. Release blocks above the cup rim.
 - Complete calibration and practice before the match. The image illustrates the setup; it is not to scale.
 
-Run `python triple_cube_place_simple.py`, enter the seed, and select **CALCULATE**. Use the X/Y values in millimeters for placement. `SPACING_MM = 70.0` sets the minimum center-to-center spacing. `CUBE_SIZE` affects the estimated grip height and clearance around the cup and base. The generator defaults to `CUBE_SIZE = 35.0` mm. If the actual blocks measure differently, update this setting before generating the layout. Confirm that all three locations fit on the printed grids and are reachable on both stations before starting. Use another seed if needed.
+Run `python triple_cube_place_simple_x130.py`, enter the seed, and select **CALCULATE**. Use the X/Y values in millimeters for placement. This version limits cube-center X coordinates to **−130 to +130 mm** and checks pickup and lift reach using the arm model. `SPACING_MM = 70.0` sets the minimum center-to-center spacing. `CUBE_SIZE` affects the estimated grip height and clearance around the cup and base. The generator defaults to `CUBE_SIZE = 35.0` mm. If the actual blocks measure differently, update this setting before generating the layout. Confirm that all three locations fit on the printed grids and are reachable on both stations before starting. Use another seed if needed.
+
+The [original layout generator](archive/triple_cube_place_simple.py) is archived for reference.
 
 ## Printable coordinate maps
 
