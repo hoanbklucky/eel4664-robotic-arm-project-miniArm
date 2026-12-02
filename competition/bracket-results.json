@@ -1,1 +1,78 @@
-{}
+{
+  "1": {
+    "teams": [
+      11,
+      10
+    ],
+    "scores": [
+      0,
+      1
+    ],
+    "winner": 10,
+    "times": [
+      null,
+      null
+    ]
+  },
+  "2": {
+    "teams": [
+      4,
+      5
+    ],
+    "scores": [
+      0,
+      1
+    ],
+    "winner": 5,
+    "times": [
+      null,
+      null
+    ]
+  },
+  "3": {
+    "teams": [
+      12,
+      7
+    ],
+    "scores": [
+      0,
+      3
+    ],
+    "winner": 7,
+    "times": [
+      null,
+      null
+    ]
+  },
+  "4": {
+    "teams": [
+      9,
+      6
+    ],
+    "scores": [
+      2,
+      1
+    ],
+    "winner": 9,
+    "times": [
+      null,
+      null
+    ]
+  },
+  "5": {
+    "teams": [
+      3,
+      1
+    ],
+    "scores": [
+      1,
+      0
+    ],
+    "winner": 3,
+    "times": [
+      null,
+      null
+    ]
+  }
+}
+
